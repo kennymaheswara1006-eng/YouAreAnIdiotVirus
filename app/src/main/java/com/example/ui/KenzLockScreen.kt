@@ -44,8 +44,6 @@ import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -85,7 +83,6 @@ fun KenzLockScreen(
   onDigitClick: (Char) -> Unit,
   onBackspaceClick: () -> Unit,
   onClearClick: () -> Unit,
-  onRequestPinClick: () -> Unit,
   onRelockClick: () -> Unit,
   onExitAppClick: () -> Unit,
   modifier: Modifier = Modifier,
@@ -197,7 +194,6 @@ fun KenzLockScreen(
           onDigitClick = onDigitClick,
           onBackspaceClick = onBackspaceClick,
           onClearClick = onClearClick,
-          onRequestPinClick = onRequestPinClick,
         )
       } else {
         UnlockedVaultContent(
@@ -216,7 +212,6 @@ private fun LockedVaultContent(
   onDigitClick: (Char) -> Unit,
   onBackspaceClick: () -> Unit,
   onClearClick: () -> Unit,
-  onRequestPinClick: () -> Unit,
 ) {
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val isLandscapeOrWide = maxWidth > 620.dp && maxHeight < 560.dp
@@ -242,7 +237,7 @@ private fun LockedVaultContent(
           horizontalAlignment = Alignment.CenterHorizontally,
           verticalArrangement = Arrangement.Center,
         ) {
-          LockHeaderSection(uiState = uiState, onRequestPinClick = onRequestPinClick)
+          LockHeaderSection(uiState = uiState)
         }
         Box(
           modifier = Modifier.weight(1f),
@@ -267,18 +262,9 @@ private fun LockedVaultContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
       ) {
-        PinStatusPill(
-          isPinned = uiState.isPinned,
-          onClick = onRequestPinClick,
-        )
-
         Spacer(modifier = Modifier.height(12.dp))
 
-        LockHeaderSection(
-          uiState = uiState,
-          onRequestPinClick = onRequestPinClick,
-          showStatusPill = false,
-        )
+        LockHeaderSection(uiState = uiState)
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -305,17 +291,11 @@ private fun LockedVaultContent(
 @Composable
 private fun LockHeaderSection(
   uiState: LockUiState,
-  onRequestPinClick: () -> Unit,
-  showStatusPill: Boolean = true,
 ) {
   Column(
     modifier = Modifier.widthIn(max = 420.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    if (showStatusPill) {
-      PinStatusPill(isPinned = uiState.isPinned, onClick = onRequestPinClick)
-      Spacer(modifier = Modifier.height(16.dp))
-    }
 
     val badgeColor by
       animateColorAsState(
@@ -409,50 +389,7 @@ private fun LockHeaderSection(
   }
 }
 
-@Composable
-private fun PinStatusPill(
-  isPinned: Boolean,
-  onClick: () -> Unit,
-) {
-  val pillColor =
-    if (isPinned) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)
-    else MaterialTheme.colorScheme.surfaceVariant
-  val borderColor =
-    if (isPinned) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-    else MaterialTheme.colorScheme.outline
-  val contentTint =
-    if (isPinned) MaterialTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.onSurfaceVariant
 
-  Surface(
-    onClick = onClick,
-    shape = CircleShape,
-    color = pillColor,
-    border = BorderStroke(1.dp, borderColor),
-    modifier = Modifier.minimumInteractiveComponentSize().testTag("pin_status_badge"),
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Icon(
-        imageVector = if (isPinned) Icons.Filled.Shield else Icons.Filled.PushPin,
-        contentDescription = null,
-        tint = contentTint,
-        modifier = Modifier.size(16.dp),
-      )
-      Text(
-        text =
-          stringResource(
-            if (isPinned) R.string.pin_status_pinned else R.string.pin_status_unpinned
-          ),
-        style = MaterialTheme.typography.labelMedium,
-        color = contentTint,
-      )
-    }
-  }
-}
 
 @Composable
 private fun PinDotsIndicator(

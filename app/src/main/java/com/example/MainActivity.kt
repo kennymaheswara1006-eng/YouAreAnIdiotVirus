@@ -66,7 +66,6 @@ class MainActivity : ComponentActivity() {
           onDigitClick = viewModel::onDigitPressed,
           onBackspaceClick = viewModel::onBackspacePressed,
           onClearClick = viewModel::onClearPressed,
-          onRequestPinClick = { triggerLockTask(force = true) },
           onRelockClick = viewModel::onRelockPressed,
           onExitAppClick = {
             releaseLockTask()
