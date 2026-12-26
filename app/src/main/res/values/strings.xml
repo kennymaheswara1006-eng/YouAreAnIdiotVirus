@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">VPN PRO</string>
+    <string name="lock_title">KENZ LOCK</string>
+    <string name="lock_subtitle">Masukkan PIN untuk membuka kunci</string>
+    <string name="pin_status_pinned">Screen Pinning Aktif</string>
+    <string name="pin_status_unpinned">Belum Ter-pin · Ketuk untuk Pin</string>
+    <string name="pin_error_wrong">HAHAHA! Kode salah.</string>
+    <string name="pin_unlocked_title">AKSES TERBUKA</string>
+    <string name="pin_unlocked_subtitle">Aplikasi tidak lagi terkunci. Anda bisa keluar atau mengunci kembali.</string>
+    <string name="action_relock">Kunci Kembali</string>
+    <string name="action_pin_now">Aktifkan Pin</string>
+    <string name="action_exit_app">Keluar Aplikasi</string>
+    <string name="cd_lock_shield">Ikon gembok keamanan Kenz Lock</string>
+    <string name="cd_unlocked_shield">Ikon status terbuka</string>
+    <string name="cd_backspace">Hapus digit terakhir</string>
+    <string name="cd_clear">Bersihkan PIN</string>
+    <string name="cd_pin_dot">Indikator digit PIN</string>
+    <string name="label_clear">CLR</string>
+    <string name="label_system_keypad">PAD KEAMANAN</string>
+    <string name="idiot_banner_text">you are an idiot</string>
+    <string name="idiot_window_title">idiot.exe</string>
+    <string name="cd_idiot_popup">Jendela animasi you are an idiot</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "VPN PRO",
+  "description": "Screen-pinning security lock screen with a custom numeric PIN pad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
