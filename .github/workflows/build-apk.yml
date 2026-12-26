@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Build APK (release & debug)
+    name: Build APK (release)
     runs-on: ubuntu-latest
 
     steps:
@@ -38,16 +38,12 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare keystores
+      - name: Prepare release keystore
         env:
           SECRET_KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-          fi
-
           if [ -n "$SECRET_KEYSTORE_BASE64" ] && [ -n "$SECRET_STORE_PASSWORD" ] && [ -n "$SECRET_KEY_PASSWORD" ]; then
             echo "$SECRET_KEYSTORE_BASE64" | base64 -d > "${{ github.workspace }}/my-upload-key.jks"
             echo "KEYSTORE_PATH=${{ github.workspace }}/my-upload-key.jks" >> "$GITHUB_ENV"
@@ -69,19 +65,19 @@ jobs:
       - name: Build APK (release)
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Build APK (debug)
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Verify release APK output
+        run: |
+          APK_FILE="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | head -n 1)"
+          if [ -z "$APK_FILE" ] || [ ! -s "$APK_FILE" ]; then
+            echo "Release APK not found!"
+            exit 1
+          fi
+          ls -lh "$APK_FILE"
 
-      - name: Upload Release APK
+      - name: Upload Release APK (ZIP artifact)
         uses: actions/upload-artifact@v4
         with:
           name: vpn-pro-release-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
-
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: vpn-pro-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          retention-days: 30
