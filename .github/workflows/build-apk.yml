@@ -65,7 +65,7 @@ jobs:
       - name: Build APK (release)
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Align & verify v1/v2/v3 signature on Release APK
+      - name: Verify alignment & signature on Release APK
         run: |
           APK_FILE="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | head -n 1)"
           if [ -z "$APK_FILE" ] || [ ! -s "$APK_FILE" ]; then
@@ -75,19 +75,7 @@ jobs:
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           ZIPALIGN="$(find "$SDK_ROOT/build-tools" -name zipalign -type f | sort -V | tail -n 1)"
           APKSIGNER="$(find "$SDK_ROOT/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
-          ALIGNED_APK="${APK_FILE%.apk}-aligned.apk"
-          "$ZIPALIGN" -f -p 4 "$APK_FILE" "$ALIGNED_APK"
-          "$APKSIGNER" sign \
-            --ks "$KEYSTORE_PATH" \
-            --ks-key-alias upload \
-            --ks-pass "env:STORE_PASSWORD" \
-            --key-pass "env:KEY_PASSWORD" \
-            --min-sdk-version 21 \
-            --v1-signing-enabled true \
-            --v2-signing-enabled true \
-            --v3-signing-enabled true \
-            "$ALIGNED_APK"
-          mv "$ALIGNED_APK" "$APK_FILE"
+          "$ZIPALIGN" -c -p 4 "$APK_FILE"
           "$APKSIGNER" verify --verbose "$APK_FILE"
           ls -lh "$APK_FILE"
 
